@@ -1,0 +1,1145 @@
+<!--<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Art GIF Animation Studio</title>
+    <style>
+        :root {
+            --bg-main: #0a0a0c;
+            --bg-card: #16161a;
+            --accent: #0071e3;
+            --accent-hover: #0077ed;
+            --text-main: #ffffff;
+            --text-muted: #86868b;
+            --border: rgba(255, 255, 255, 0.08);
+            --grid-color: #24242b;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .studio-container {
+            display: grid;
+            grid-template-columns: 240px 1fr 240px;
+            grid-template-rows: 1fr 140px;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            height: 85vh;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid var(--border);
+        }
+
+        /* Panels Shared Layout */
+        .panel {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar {
+            display: none;
+        }
+
+        h3 { margin: 0; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Left Panel: Tools */
+        .color-picker-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        /* Premium Color Picker Layout */
+.color-picker-container {
+    display: flex;
+    align-items: center;
+    background: #1e1e24;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.color-picker-container:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: #24242b;
+}
+
+/* Elegant circular color swatch */
+.color-swatch-wrapper {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+}
+
+/* We hide the ugly default input right over the swatch so it's still clickable */
+.color-swatch-wrapper input[type="color"] {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.color-hex-label {
+    font-size: 13px;
+    font-family: monospace;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+        .tool-btn {
+            background: #24242b; color: white; border: 1px solid var(--border);
+            padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px;
+            transition: all 0.2s; text-align: left;
+        }
+        .tool-btn:hover { background: #2c2c35; }
+        .tool-btn.active { background: var(--accent); border-color: var(--accent); }
+
+        /* Center Panel: Main Canvas Drawing Workspace */
+        .workspace {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f0f12;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        #paintCanvas {
+            image-rendering: pixelated;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            cursor: crosshair;
+            background-color: #000;
+        }
+
+        /* Right Panel: Animation Live Loop Preview & Export */
+        .preview-box {
+            width: 100%; aspect-ratio: 1; background: #000; border-radius: 8px;
+            border: 1px solid var(--border); display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        #playbackCanvas { image-rendering: pixelated; width: 100%; height: 100%; object-fit: contain; }
+        
+        .action-btn {
+            background: var(--accent); color: white; border: none; padding: 12px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background 0.2s; display: flex; justify-content: center; align-items: center;
+        }
+        .action-btn:hover { background: var(--accent-hover); }
+        #status { font-size: 12px; color: var(--text-muted); text-align: center; }
+
+        /* Bottom Row: Timeline Manager System */
+        .timeline-panel {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timeline-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px;
+            background: #0f0f12;
+            border-radius: 8px;
+            height: 80px;
+            align-items: center;
+        }
+        .frame-thumb {
+            width: 60px; height: 60px; background: #000; border: 2px solid #333;
+            border-radius: 6px; cursor: pointer; flex-shrink: 0; position: relative;
+            display: flex; justify-content: center; align-items: center; image-rendering: pixelated;
+        }
+        .frame-thumb.active { border-color: var(--accent); }
+        .frame-thumb span { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: #666; }
+        .timeline-controls { display: flex; gap: 10px; align-items: center; }
+        .small-btn { padding: 6px 12px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        <div class="panel">
+            <h3>Palette & Brush</h3>
+            <div class="color-picker-wrapper">
+    <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px; display: block;">Active Paint Color</label>
+    <div class="color-picker-container" onclick="document.getElementById('brushColor').click()">
+        <div class="color-swatch-wrapper">
+            <input type="color" id="brushColor" value="#0071e3" oninput="updateHexLabel(this.value)">
+        </div>
+        <span class="color-hex-label" id="colorHexText">#0071E3</span>
+    </div>
+</div>
+            <button class="tool-btn active" id="toolDraw" onclick="setTool('draw')">✏️ Pencil Tool</button>
+            <button class="tool-btn" id="toolErase" onclick="setTool('erase')">🧼 Eraser</button>
+            <button class="tool-btn" onclick="clearCurrentFrame()">🗑️ Clear Frame</button>
+        </div>
+
+        <div class="workspace">
+            <canvas id="paintCanvas"></canvas>
+        </div>
+
+        <div class="panel">
+            <h3>Real-Time Engine Preview</h3>
+            <div class="preview-box">
+                <canvas id="playbackCanvas"></canvas>
+            </div>
+            <div class="color-picker-wrapper">
+                <label style="font-size: 11px; color: var(--text-muted)">Playback Speed (Frame Delay)</label>
+                <select id="playbackDelay" style="background:#24242b; color:white; padding:8px; border-radius:6px; border:1px solid var(--border);">
+                    <option value="60">60ms (Fast)</option>
+                    <option value="100" selected>100ms (Normal)</option>
+                    <option value="200">200ms (Slow)</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="exportCompiledGif()">Export .GIF File</button>
+            <div id="status">Studio ready. Draw your frames.</div>
+        </div>
+
+        <div class="panel timeline-panel">
+            <div class="timeline-controls">
+                <h3>Animation Timeline</h3>
+                <button class="tool-btn small-btn" onclick="addNewFrame()">➕ Add Blank Frame</button>
+                <button class="tool-btn small-btn" onclick="duplicateCurrentFrame()">📋 Duplicate Frame</button>
+                <button class="tool-btn small-btn" style="color:#ff453a;" onclick="deleteCurrentFrame()">❌ Delete Frame</button>
+            </div>
+            <div class="timeline-strip" id="timelineStrip">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================================
+        // ENGINE CORE: THE CUSTOM LZW GIF STRUCT WRAPPER
+        // ========================================================
+        class CanvasGifEncoder {
+            constructor(width, height) {
+                this.width = width; this.height = height; this.out = [];
+                this.writeBytes([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]); // Header
+                this.writeWord(width); this.writeWord(height);
+                this.writeBytes([0x70, 0x00, 0x00]); 
+                this.writeBytes([0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00]);
+            }
+            writeWord(w) { this.out.push(w & 0xFF, (w >> 8) & 0xFF); }
+            writeBytes(arr) { for(let i = 0; i < arr.length; i++) this.out.push(arr[i] & 0xFF); }
+            
+            addFrame(ctx, delayMs = 100) {
+                let rgbaData = ctx.getImageData(0, 0, this.width, this.height).data;
+                let delayCode = Math.round(delayMs / 10) & 0xFFFF;
+                this.writeBytes([0x21, 0xF9, 0x04, 0x04, delayCode & 0xFF, (delayCode >> 8) & 0xFF, 0x00, 0x00]);
+                this.writeBytes([0x2C, 0x00, 0x00, 0x00, 0x00]);
+                this.writeWord(this.width); this.writeWord(this.height);
+                
+                let histogram = new Set(), uniqueColors = [];
+                for (let i = 0; i < rgbaData.length; i += 4) {
+                    let r = rgbaData[i], g = rgbaData[i+1], b = rgbaData[i+2];
+                    let key = (r << 16) | (g << 8) | b;
+                    if (!histogram.has(key)) {
+                        histogram.add(key); uniqueColors.push([r, g, b]);
+                        if (uniqueColors.length >= 256) break;
+                    }
+                }
+                while (uniqueColors.length < 256) uniqueColors.push([0, 0, 0]);
+                this.out.push(0x87); uniqueColors.forEach(c => this.writeBytes(c));
+                
+                let indexedPixels = new Uint8Array(rgbaData.length / 4), pixelIdx = 0, distanceCache = new Map();
+                for (let i = 0; i < rgbaData.length; i += 4) {
+                    let r = rgbaData[i], g = rgbaData[i+1], b = rgbaData[i+2];
+                    let key = (r << 16) | (g << 8) | b;
+                    if (distanceCache.has(key)) { indexedPixels[pixelIdx++] = distanceCache.get(key); continue; }
+                    let closestIdx = 0, minDist = Infinity;
+                    for (let j = 0; j < 256; j++) {
+                        let pr = uniqueColors[j][0], pg = uniqueColors[j][1], pb = uniqueColors[j][2];
+                        let dist = (r - pr) * (r - pr) + (g - pg) * (g - pg) + (b - pb) * (b - pb);
+                        if (dist < minDist) { minDist = dist; closestIdx = j; }
+                        if (minDist === 0) break;
+                    }
+                    distanceCache.set(key, closestIdx); indexedPixels[pixelIdx++] = closestIdx;
+                }
+                
+                this.out.push(0x08);
+                let initCodeSize = 8, clearCode = 1 << initCodeSize, endCode = clearCode + 1, nextCode = clearCode + 2, codeSize = initCodeSize + 1;
+                let dict = new Map(), accum = 0, bits = 0, packet = [];
+                const outputCode = (c) => {
+                    accum |= (c << bits); bits += codeSize;
+                    while (bits >= 8) {
+                        packet.push(accum & 0xFF);
+                        if (packet.length === 255) { this.out.push(255); this.writeBytes(packet); packet = []; }
+                        accum >>= 8; bits -= 8;
+                    }
+                };
+                outputCode(clearCode);
+                let currentSequence = String.fromCharCode(indexedPixels[0]);
+                for (let i = 1; i < indexedPixels.length; i++) {
+                    let p = indexedPixels[i], nextSequence = currentSequence + String.fromCharCode(p);
+                    if (dict.has(nextSequence)) { currentSequence = nextSequence; } else {
+                        outputCode(currentSequence.length === 1 ? currentSequence.charCodeAt(0) : dict.get(currentSequence));
+                        dict.set(nextSequence, nextCode++);
+                        if (nextCode === (1 << codeSize) + 1) codeSize++;
+                        if (nextCode >= 4093) { outputCode(clearCode); dict.clear(); nextCode = clearCode + 2; codeSize = initCodeSize + 1; }
+                        currentSequence = String.fromCharCode(p);
+                    }
+                }
+                outputCode(currentSequence.length === 1 ? currentSequence.charCodeAt(0) : dict.get(currentSequence));
+                outputCode(endCode);
+                if (bits > 0) packet.push(accum & 0xFF);
+                if (packet.length > 0) { this.out.push(packet.length); this.writeBytes(packet); }
+                this.out.push(0x00);
+            }
+            compile() { this.out.push(0x3B); return new Uint8Array(this.out); }
+        }
+
+        // ========================================================
+        // APPLICATION INITIALIZATION & PARAMS
+        // ========================================================
+        const GRID_SIZE = 32; // 32x32 pixel art layout grid
+        const DISPLAY_SIZE = 400; // Physical viewport drawing box bounds size
+        
+        const paintCanvas = document.getElementById('paintCanvas');
+        const pCtx = paintCanvas.getContext('2d');
+        paintCanvas.width = GRID_SIZE;
+        paintCanvas.height = GRID_SIZE;
+        paintCanvas.style.width = `${DISPLAY_SIZE}px`;
+        paintCanvas.style.height = `${DISPLAY_SIZE}px`;
+
+        const playbackCanvas = document.getElementById('playbackCanvas');
+        const pbCtx = playbackCanvas.getContext('2d');
+        playbackCanvas.width = GRID_SIZE;
+        playbackCanvas.height = GRID_SIZE;
+
+        // Frames Dataset Architecture Store
+        // Array of 2D Grids holding individual structural cell color values
+        let frames = [];
+        let currentFrameIdx = 0;
+        let activeTool = 'draw'; // 'draw' or 'erase'
+        let isDrawing = false;
+
+        // Create an empty clean canvas frame block
+        function createBlankFrameMatrix() {
+            let matrix = [];
+            for(let y=0; y<GRID_SIZE; y++) {
+                matrix.push(new Array(GRID_SIZE).fill("#000000"));
+            }
+            return matrix;
+        }
+
+        // Updates the classy text label next to the color circle
+        function updateHexLabel(val) {
+            document.getElementById('colorHexText').innerText = val.toUpperCase();
+        }
+
+        // Initialize with first frame 
+        frames.push(createBlankFrameMatrix());
+
+        // ========================================================
+        // RENDERING & INTERACTION PIPELINE
+        // ========================================================
+        function drawGridLines() {
+            // Draw visual helper lines over layout grids
+            pCtx.strokeStyle = "rgba(255,255,255,0.04)";
+            pCtx.lineWidth = 0.5;
+            for(let i=0; i<=GRID_SIZE; i++) {
+                pCtx.beginPath(); pCtx.moveTo(i, 0); pCtx.lineTo(i, GRID_SIZE); pCtx.stroke();
+                pCtx.beginPath(); pCtx.moveTo(0, i); pCtx.lineTo(GRID_SIZE, i); pCtx.stroke();
+            }
+        }
+
+        function renderActiveFrameToWorkspace() {
+            let currentMatrix = frames[currentFrameIdx];
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    pCtx.fillStyle = currentMatrix[y][x];
+                    pCtx.fillRect(x, y, 1, 1);
+                }
+            }
+            drawGridLines();
+            updateTimelineStripPreviews();
+        }
+
+        function getGridCoordinates(e) {
+            const rect = paintCanvas.getBoundingClientRect();
+            const scaleX = GRID_SIZE / rect.width;
+            const scaleY = GRID_SIZE / rect.height;
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+            return { x: Math.max(0, Math.min(GRID_SIZE-1, x)), y: Math.max(0, Math.min(GRID_SIZE-1, y)) };
+        }
+
+        function paintPixel(e) {
+            if(!isDrawing) return;
+            const { x, y } = getGridCoordinates(e);
+            const chosenColor = document.getElementById('brushColor').value;
+            frames[currentFrameIdx][y][x] = (activeTool === 'draw') ? chosenColor : "#000000";
+            renderActiveFrameToWorkspace();
+        }
+
+        // Draw Mouse Attach Bounds Event Handlers
+        paintCanvas.addEventListener('mousedown', (e) => { isDrawing = true; paintPixel(e); });
+        paintCanvas.addEventListener('mousemove', paintPixel);
+        window.addEventListener('mouseup', () => isDrawing = false);
+
+        // UI Tool Configuration Swaps
+        function setTool(tool) {
+            activeTool = tool;
+            document.getElementById('toolDraw').classList.toggle('active', tool === 'draw');
+            document.getElementById('toolErase').classList.toggle('active', tool === 'erase');
+        }
+
+        function clearCurrentFrame() {
+            frames[currentFrameIdx] = createBlankFrameMatrix();
+            renderActiveFrameToWorkspace();
+        }
+
+        // ========================================================
+        // TIMELINE CONTROLLER MANAGER
+        // ========================================================
+        const strip = document.getElementById('timelineStrip');
+
+        function updateTimelineStripPreviews() {
+            strip.innerHTML = '';
+            frames.forEach((frm, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = `frame-thumb ${index === currentFrameIdx ? 'active' : ''}`;
+                thumb.onclick = () => selectFrame(index);
+                
+                // Draw miniature canvas snapshot layout map representations inside timelines
+                const thumbCanvas = document.createElement('canvas');
+                thumbCanvas.width = GRID_SIZE; thumbCanvas.height = GRID_SIZE;
+                const tCtx = thumbCanvas.getContext('2d');
+                for(let y=0; y<GRID_SIZE; y++) {
+                    for(let x=0; x<GRID_SIZE; x++) {
+                        tCtx.fillStyle = frm[y][x]; tCtx.fillRect(x,y,1,1);
+                    }
+                }
+                
+                thumb.appendChild(thumbCanvas);
+                thumb.innerHTML += `<span>#${index+1}</span>`;
+                strip.appendChild(thumb);
+            });
+        }
+
+        function selectFrame(index) {
+            currentFrameIdx = index;
+            renderActiveFrameToWorkspace();
+        }
+
+        function addNewFrame() {
+            frames.splice(currentFrameIdx + 1, 0, createBlankFrameMatrix());
+            currentFrameIdx++;
+            renderActiveFrameToWorkspace();
+        }
+
+        function duplicateCurrentFrame() {
+            // Deep copy existing structural layer map grid array strings
+            let clone = frames[currentFrameIdx].map(row => [...row]);
+            frames.splice(currentFrameIdx + 1, 0, clone);
+            currentFrameIdx++;
+            renderActiveFrameToWorkspace();
+        }
+
+        function deleteCurrentFrame() {
+            if(frames.length === 1) { clearCurrentFrame(); return; }
+            frames.splice(currentFrameIdx, 1);
+            currentFrameIdx = Math.max(0, currentFrameIdx - 1);
+            renderActiveFrameToWorkspace();
+        }
+
+        // ========================================================
+        // SYSTEM PLAYBACK TIMER LOOP & COMPILATION EXPORT
+        // ========================================================
+        let playbackFrameIndex = 0;
+        let lastPlaybackTickTime = 0;
+
+        function runLivePreviewLoop(timestamp) {
+            const delaySetting = parseInt(document.getElementById('playbackDelay').value);
+            
+            if (!lastPlaybackTickTime) lastPlaybackTickTime = timestamp;
+            const elapsed = timestamp - lastPlaybackTickTime;
+
+            if (elapsed >= delaySetting) {
+                if (frames.length > 0) {
+                    playbackFrameIndex = (playbackFrameIndex + 1) % frames.length;
+                    let matrixToDraw = frames[playbackFrameIndex];
+                    
+                    // Render straight into live preview window component frame data structure
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            pbCtx.fillStyle = matrixToDraw[y][x];
+                            pbCtx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+                lastPlaybackTickTime = timestamp;
+            }
+            requestAnimationFrame(runLivePreviewLoop);
+        }
+
+        function exportCompiledGif() {
+            const status = document.getElementById('status');
+            status.innerText = "Encoding pixel blocks sequentially...";
+
+            const encoder = new CanvasGifEncoder(GRID_SIZE, GRID_SIZE);
+            const delaySetting = parseInt(document.getElementById('playbackDelay').value);
+
+            // Construct an offscreen worker pipeline context box so it doesn't interrupt canvas interaction state loops
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = GRID_SIZE; exportCanvas.height = GRID_SIZE;
+            const eCtx = exportCanvas.getContext('2d');
+
+            try {
+                // Loop arrays and pass indices to encoding engine core bytes array buffer layers
+                frames.forEach((frameMatrix, idx) => {
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            eCtx.fillStyle = frameMatrix[y][x];
+                            eCtx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                    encoder.addFrame(eCtx, delaySetting);
+                });
+
+                const rawBytes = encoder.compile();
+                const fileBlob = new Blob([rawBytes], { type: 'image/gif' });
+                const blobDownloadUrl = URL.createObjectURL(fileBlob);
+
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.href = blobDownloadUrl;
+                downloadAnchor.download = 'pixel-animation.gif';
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                document.body.removeChild(downloadAnchor);
+
+                status.innerText = `Success! Generated ${frames.length}-frame loop.`;
+            } catch(e) {
+                status.innerText = "Encoding error: " + e.message;
+                console.error(e);
+            }
+        }
+
+        // Boot system workspaces
+        renderActiveFrameToWorkspace();
+        requestAnimationFrame(runLivePreviewLoop);
+    </script>
+</body>
+</html>-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Art GIF Animation Studio</title>
+    <style>
+        :root {
+            --bg-main: #0a0a0c;
+            --bg-card: #16161a;
+            --accent: #0071e3;
+            --accent-hover: #0077ed;
+            --text-main: #ffffff;
+            --text-muted: #86868b;
+            --border: rgba(255, 255, 255, 0.08);
+            --grid-color: #24242b;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .studio-container {
+            display: grid;
+            grid-template-columns: 240px 1fr 240px;
+            grid-template-rows: 1fr 140px;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            height: 85vh;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            border: 1px solid var(--border);
+        }
+
+        /* Panels Shared Layout */
+        .panel {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .panel::-webkit-scrollbar {
+            display: none;
+        }
+
+        h3 { margin: 0; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Left Panel: Tools */
+        .color-picker-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        /* Premium Color Picker Layout */
+.color-picker-container {
+    display: flex;
+    align-items: center;
+    background: #1e1e24;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.color-picker-container:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: #24242b;
+}
+
+/* Elegant circular color swatch */
+.color-swatch-wrapper {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+}
+
+/* We hide the ugly default input right over the swatch so it's still clickable */
+.color-swatch-wrapper input[type="color"] {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.color-hex-label {
+    font-size: 13px;
+    font-family: monospace;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+        .tool-btn {
+            background: #24242b; color: white; border: 1px solid var(--border);
+            padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px;
+            transition: all 0.2s; text-align: left;
+        }
+        .tool-btn:hover { background: #2c2c35; }
+        .tool-btn.active { background: var(--accent); border-color: var(--accent); }
+
+        /* Center Panel: Main Canvas Drawing Workspace */
+        .workspace {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f0f12;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        #paintCanvas {
+            image-rendering: pixelated;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            cursor: crosshair;
+            background-color: #000;
+        }
+
+        /* Right Panel: Animation Live Loop Preview & Export */
+        .preview-box {
+            width: 100%; aspect-ratio: 1; background: #000; border-radius: 8px;
+            border: 1px solid var(--border); display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+        #playbackCanvas { image-rendering: pixelated; width: 100%; height: 100%; object-fit: contain; }
+        
+        .action-btn {
+            background: var(--accent); color: white; border: none; padding: 12px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: background 0.2s; display: flex; justify-content: center; align-items: center;
+        }
+        .action-btn:hover { background: var(--accent-hover); }
+        #status { font-size: 12px; color: var(--text-muted); text-align: center; }
+
+        /* Bottom Row: Timeline Manager System */
+        .timeline-panel {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timeline-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px;
+            background: #0f0f12;
+            border-radius: 8px;
+            height: 80px;
+            align-items: center;
+        }
+        .frame-thumb {
+    width: 60px; 
+    height: 60px; 
+    background: #000; 
+    border: 2px solid #24242b; /* Subtle non-active border */
+    border-radius: 8px; 
+    cursor: pointer; 
+    flex-shrink: 0; 
+    position: relative;
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    image-rendering: pixelated;
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease;
+}
+
+.frame-thumb:hover {
+    transform: translateY(-2px);
+    border-color: #33333b;
+}
+
+.frame-thumb.active { 
+    border-color: var(--accent); 
+    transform: scale(1) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.2);
+}
+
+.frame-thumb span { 
+    position: absolute; 
+    bottom: 2px; 
+    right: 4px; 
+    font-size: 8px; 
+    font-family: monospace;
+    color: var(--text-muted); 
+    background: rgba(0,0,0,0.6);
+    padding: 1px 3px;
+    border-radius: 3px;
+}
+        .timeline-controls { display: flex; gap: 10px; align-items: center; }
+        .small-btn { padding: 6px 12px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        <div class="panel">
+            <h3>Palette & Brush</h3>
+            <div class="color-picker-wrapper">
+    <label style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px; display: block;">Active Paint Color</label>
+    <div class="color-picker-container" onclick="document.getElementById('brushColor').click()">
+        <div class="color-swatch-wrapper">
+            <input type="color" id="brushColor" value="#0071e3" oninput="updateHexLabel(this.value)">
+        </div>
+        <span class="color-hex-label" id="colorHexText">#0071E3</span>
+    </div>
+</div>
+            <button class="tool-btn active" id="toolDraw" onclick="setTool('draw')">✏️ Pencil Tool</button>
+            <button class="tool-btn" id="toolErase" onclick="setTool('erase')">🧼 Eraser</button>
+            <button class="tool-btn" onclick="clearCurrentFrame()">🗑️ Clear Frame</button>
+        </div>
+
+        <div class="workspace">
+            <canvas id="paintCanvas"></canvas>
+        </div>
+
+        <div class="panel">
+            <h3>Real-Time Engine Preview</h3>
+            <div class="preview-box">
+                <canvas id="playbackCanvas"></canvas>
+            </div>
+            <div class="color-picker-wrapper">
+                <label style="font-size: 11px; color: var(--text-muted)">Playback Speed (Frame Delay)</label>
+                <select id="playbackDelay" style="background:#24242b; color:white; padding:8px; border-radius:6px; border:1px solid var(--border);">
+                    <option value="60">60ms (Fast)</option>
+                    <option value="100" selected>100ms (Normal)</option>
+                    <option value="200">200ms (Slow)</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="exportCompiledGif()">Export .GIF File</button>
+            <div id="status">Studio ready. Draw your frames.</div>
+        </div>
+
+        <div class="panel timeline-panel">
+            <div class="timeline-controls">
+                <h3>Animation Timeline</h3>
+                <button class="tool-btn small-btn" onclick="addNewFrame()">➕ Add Blank Frame</button>
+                <button class="tool-btn small-btn" onclick="duplicateCurrentFrame()">📋 Duplicate Frame</button>
+                <button class="tool-btn small-btn" style="color:#ff453a;" onclick="deleteCurrentFrame()">❌ Delete Frame</button>
+            </div>
+            <div class="timeline-strip" id="timelineStrip">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================================
+        // ENGINE CORE: THE CUSTOM LZW GIF STRUCT WRAPPER
+        // ========================================================
+        class CanvasGifEncoder {
+            constructor(width, height) {
+                this.width = width; this.height = height; this.out = [];
+                this.writeBytes([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]); // Header
+                this.writeWord(width); this.writeWord(height);
+                this.writeBytes([0x70, 0x00, 0x00]); 
+                this.writeBytes([0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00]);
+            }
+            writeWord(w) { this.out.push(w & 0xFF, (w >> 8) & 0xFF); }
+            writeBytes(arr) { for(let i = 0; i < arr.length; i++) this.out.push(arr[i] & 0xFF); }
+            
+            addFrame(ctx, delayMs = 100) {
+                let rgbaData = ctx.getImageData(0, 0, this.width, this.height).data;
+                let delayCode = Math.round(delayMs / 10) & 0xFFFF;
+                this.writeBytes([0x21, 0xF9, 0x04, 0x04, delayCode & 0xFF, (delayCode >> 8) & 0xFF, 0x00, 0x00]);
+                this.writeBytes([0x2C, 0x00, 0x00, 0x00, 0x00]);
+                this.writeWord(this.width); this.writeWord(this.height);
+                
+                let histogram = new Set(), uniqueColors = [];
+                for (let i = 0; i < rgbaData.length; i += 4) {
+                    let r = rgbaData[i], g = rgbaData[i+1], b = rgbaData[i+2];
+                    let key = (r << 16) | (g << 8) | b;
+                    if (!histogram.has(key)) {
+                        histogram.add(key); uniqueColors.push([r, g, b]);
+                        if (uniqueColors.length >= 256) break;
+                    }
+                }
+                while (uniqueColors.length < 256) uniqueColors.push([0, 0, 0]);
+                this.out.push(0x87); uniqueColors.forEach(c => this.writeBytes(c));
+                
+                let indexedPixels = new Uint8Array(rgbaData.length / 4), pixelIdx = 0, distanceCache = new Map();
+                for (let i = 0; i < rgbaData.length; i += 4) {
+                    let r = rgbaData[i], g = rgbaData[i+1], b = rgbaData[i+2];
+                    let key = (r << 16) | (g << 8) | b;
+                    if (distanceCache.has(key)) { indexedPixels[pixelIdx++] = distanceCache.get(key); continue; }
+                    let closestIdx = 0, minDist = Infinity;
+                    for (let j = 0; j < 256; j++) {
+                        let pr = uniqueColors[j][0], pg = uniqueColors[j][1], pb = uniqueColors[j][2];
+                        let dist = (r - pr) * (r - pr) + (g - pg) * (g - pg) + (b - pb) * (b - pb);
+                        if (dist < minDist) { minDist = dist; closestIdx = j; }
+                        if (minDist === 0) break;
+                    }
+                    distanceCache.set(key, closestIdx); indexedPixels[pixelIdx++] = closestIdx;
+                }
+                
+                this.out.push(0x08);
+                let initCodeSize = 8, clearCode = 1 << initCodeSize, endCode = clearCode + 1, nextCode = clearCode + 2, codeSize = initCodeSize + 1;
+                let dict = new Map(), accum = 0, bits = 0, packet = [];
+                const outputCode = (c) => {
+                    accum |= (c << bits); bits += codeSize;
+                    while (bits >= 8) {
+                        packet.push(accum & 0xFF);
+                        if (packet.length === 255) { this.out.push(255); this.writeBytes(packet); packet = []; }
+                        accum >>= 8; bits -= 8;
+                    }
+                };
+                outputCode(clearCode);
+                let currentSequence = String.fromCharCode(indexedPixels[0]);
+                for (let i = 1; i < indexedPixels.length; i++) {
+                    let p = indexedPixels[i], nextSequence = currentSequence + String.fromCharCode(p);
+                    if (dict.has(nextSequence)) { currentSequence = nextSequence; } else {
+                        outputCode(currentSequence.length === 1 ? currentSequence.charCodeAt(0) : dict.get(currentSequence));
+                        dict.set(nextSequence, nextCode++);
+                        if (nextCode === (1 << codeSize) + 1) codeSize++;
+                        if (nextCode >= 4093) { outputCode(clearCode); dict.clear(); nextCode = clearCode + 2; codeSize = initCodeSize + 1; }
+                        currentSequence = String.fromCharCode(p);
+                    }
+                }
+                outputCode(currentSequence.length === 1 ? currentSequence.charCodeAt(0) : dict.get(currentSequence));
+                outputCode(endCode);
+                if (bits > 0) packet.push(accum & 0xFF);
+                if (packet.length > 0) { this.out.push(packet.length); this.writeBytes(packet); }
+                this.out.push(0x00);
+            }
+            compile() { this.out.push(0x3B); return new Uint8Array(this.out); }
+        }
+
+        // ========================================================
+        // APPLICATION INITIALIZATION & PARAMS
+        // ========================================================
+        const GRID_SIZE = 32; // 32x32 pixel art layout grid
+        const DISPLAY_SIZE = 400; // Physical viewport drawing box bounds size
+        
+        const paintCanvas = document.getElementById('paintCanvas');
+        const pCtx = paintCanvas.getContext('2d');
+        paintCanvas.width = GRID_SIZE;
+        paintCanvas.height = GRID_SIZE;
+        paintCanvas.style.width = `${DISPLAY_SIZE}px`;
+        paintCanvas.style.height = `${DISPLAY_SIZE}px`;
+
+        const playbackCanvas = document.getElementById('playbackCanvas');
+        const pbCtx = playbackCanvas.getContext('2d');
+        playbackCanvas.width = GRID_SIZE;
+        playbackCanvas.height = GRID_SIZE;
+
+        // Frames Dataset Architecture Store
+        // Array of 2D Grids holding individual structural cell color values
+        let frames = [];
+        let currentFrameIdx = 0;
+        let activeTool = 'draw'; // 'draw' or 'erase'
+        let isDrawing = false;
+
+        // Create an empty clean canvas frame block
+        function createBlankFrameMatrix() {
+            let matrix = [];
+            for(let y=0; y<GRID_SIZE; y++) {
+                matrix.push(new Array(GRID_SIZE).fill("#000000"));
+            }
+            return matrix;
+        }
+
+        // Updates the classy text label next to the color circle
+        function updateHexLabel(val) {
+            document.getElementById('colorHexText').innerText = val.toUpperCase();
+        }
+
+        // Initialize with first frame 
+        frames.push(createBlankFrameMatrix());
+
+        // ========================================================
+        // RENDERING & INTERACTION PIPELINE
+        // ========================================================
+        function drawGridLines() {
+            // Draw visual helper lines over layout grids
+            pCtx.strokeStyle = "rgba(255,255,255,0.04)";
+            pCtx.lineWidth = 0.5;
+            for(let i=0; i<=GRID_SIZE; i++) {
+                pCtx.beginPath(); pCtx.moveTo(i, 0); pCtx.lineTo(i, GRID_SIZE); pCtx.stroke();
+                pCtx.beginPath(); pCtx.moveTo(0, i); pCtx.lineTo(GRID_SIZE, i); pCtx.stroke();
+            }
+        }
+
+        function renderActiveFrameToWorkspace() {
+            let currentMatrix = frames[currentFrameIdx];
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    pCtx.fillStyle = currentMatrix[y][x];
+                    pCtx.fillRect(x, y, 1, 1);
+                }
+            }
+            drawGridLines();
+            updateTimelineStripPreviews();
+        }
+
+        function getGridCoordinates(e) {
+            const rect = paintCanvas.getBoundingClientRect();
+            const scaleX = GRID_SIZE / rect.width;
+            const scaleY = GRID_SIZE / rect.height;
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+            return { x: Math.max(0, Math.min(GRID_SIZE-1, x)), y: Math.max(0, Math.min(GRID_SIZE-1, y)) };
+        }
+
+        function paintPixel(e) {
+            if(!isDrawing) return;
+            const { x, y } = getGridCoordinates(e);
+            const chosenColor = document.getElementById('brushColor').value;
+            frames[currentFrameIdx][y][x] = (activeTool === 'draw') ? chosenColor : "#000000";
+            renderActiveFrameToWorkspace();
+        }
+
+        // Draw Mouse Attach Bounds Event Handlers
+        paintCanvas.addEventListener('mousedown', (e) => { isDrawing = true; paintPixel(e); });
+        paintCanvas.addEventListener('mousemove', paintPixel);
+        window.addEventListener('mouseup', () => isDrawing = false);
+
+        // UI Tool Configuration Swaps
+        function setTool(tool) {
+            activeTool = tool;
+            document.getElementById('toolDraw').classList.toggle('active', tool === 'draw');
+            document.getElementById('toolErase').classList.toggle('active', tool === 'erase');
+        }
+
+        function clearCurrentFrame() {
+            frames[currentFrameIdx] = createBlankFrameMatrix();
+            renderActiveFrameToWorkspace();
+        }
+
+        // ========================================================
+        // TIMELINE CONTROLLER MANAGER
+        // ========================================================
+        const strip = document.getElementById('timelineStrip');
+
+        function updateTimelineStripPreviews() {
+            strip.innerHTML = '';
+            frames.forEach((frm, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = `frame-thumb ${index === currentFrameIdx ? 'active' : ''}`;
+                thumb.onclick = () => selectFrame(index);
+                
+                // Draw miniature canvas snapshot layout map representations inside timelines
+                const thumbCanvas = document.createElement('canvas');
+                thumbCanvas.width = GRID_SIZE; thumbCanvas.height = GRID_SIZE;
+                const tCtx = thumbCanvas.getContext('2d');
+                for(let y=0; y<GRID_SIZE; y++) {
+                    for(let x=0; x<GRID_SIZE; x++) {
+                        tCtx.fillStyle = frm[y][x]; tCtx.fillRect(x,y,1,1);
+                    }
+                }
+                
+                thumb.appendChild(thumbCanvas);
+                thumb.innerHTML += `<span>#${index+1}</span>`;
+                strip.appendChild(thumb);
+            });
+        }
+
+        function selectFrame(index) {
+            currentFrameIdx = index;
+            renderActiveFrameToWorkspace();
+        }
+
+        function addNewFrame() {
+            frames.splice(currentFrameIdx + 1, 0, createBlankFrameMatrix());
+            currentFrameIdx++;
+            renderActiveFrameToWorkspace();
+        }
+
+        function duplicateCurrentFrame() {
+            // Deep copy existing structural layer map grid array strings
+            let clone = frames[currentFrameIdx].map(row => [...row]);
+            frames.splice(currentFrameIdx + 1, 0, clone);
+            currentFrameIdx++;
+            renderActiveFrameToWorkspace();
+        }
+
+        function deleteCurrentFrame() {
+            if(frames.length === 1) { clearCurrentFrame(); return; }
+            frames.splice(currentFrameIdx, 1);
+            currentFrameIdx = Math.max(0, currentFrameIdx - 1);
+            renderActiveFrameToWorkspace();
+        }
+
+        // ========================================================
+        // SYSTEM PLAYBACK TIMER LOOP & COMPILATION EXPORT
+        // ========================================================
+        let playbackFrameIndex = 0;
+        let lastPlaybackTickTime = 0;
+
+        function runLivePreviewLoop(timestamp) {
+            const delaySetting = parseInt(document.getElementById('playbackDelay').value);
+            
+            if (!lastPlaybackTickTime) lastPlaybackTickTime = timestamp;
+            const elapsed = timestamp - lastPlaybackTickTime;
+
+            if (elapsed >= delaySetting) {
+                if (frames.length > 0) {
+                    playbackFrameIndex = (playbackFrameIndex + 1) % frames.length;
+                    let matrixToDraw = frames[playbackFrameIndex];
+                    
+                    // Render straight into live preview window component frame data structure
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            pbCtx.fillStyle = matrixToDraw[y][x];
+                            pbCtx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+                lastPlaybackTickTime = timestamp;
+            }
+            requestAnimationFrame(runLivePreviewLoop);
+        }
+
+        function exportCompiledGif() {
+            const status = document.getElementById('status');
+            status.innerText = "Encoding pixel blocks sequentially...";
+
+            const encoder = new CanvasGifEncoder(GRID_SIZE, GRID_SIZE);
+            const delaySetting = parseInt(document.getElementById('playbackDelay').value);
+
+            // Construct an offscreen worker pipeline context box so it doesn't interrupt canvas interaction state loops
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = GRID_SIZE; exportCanvas.height = GRID_SIZE;
+            const eCtx = exportCanvas.getContext('2d');
+
+            try {
+                // Loop arrays and pass indices to encoding engine core bytes array buffer layers
+                frames.forEach((frameMatrix, idx) => {
+                    for (let y = 0; y < GRID_SIZE; y++) {
+                        for (let x = 0; x < GRID_SIZE; x++) {
+                            eCtx.fillStyle = frameMatrix[y][x];
+                            eCtx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                    encoder.addFrame(eCtx, delaySetting);
+                });
+
+                const rawBytes = encoder.compile();
+                const fileBlob = new Blob([rawBytes], { type: 'image/gif' });
+                const blobDownloadUrl = URL.createObjectURL(fileBlob);
+
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.href = blobDownloadUrl;
+                downloadAnchor.download = 'pixel-animation.gif';
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                document.body.removeChild(downloadAnchor);
+
+                status.innerText = `Success! Generated ${frames.length}-frame loop.`;
+            } catch(e) {
+                status.innerText = "Encoding error: " + e.message;
+                console.error(e);
+            }
+        }
+
+        // Boot system workspaces
+        renderActiveFrameToWorkspace();
+        requestAnimationFrame(runLivePreviewLoop);
+    </script>
+</body>
+</html>
