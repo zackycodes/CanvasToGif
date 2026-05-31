@@ -18,13 +18,10 @@ A lightweight, single-file browser application for creating pixel art and compil
 - __Export__: Select your frame delay speed and click Export .GIF File to compile and download your loop instantly.
 
 ## 👀 The Vision Ahead
-- Advanced Drawing ToolkitLayer Support: Add a layer stack system (background, midground, foreground) with alpha opacity controls to make animating complex scenes easier.
+- __Advanced Drawing ToolkitLayer Support__: Add a layer stack system (background, midground, foreground) with alpha opacity controls to make animating complex scenes easier.
 
-- Essential Vector Tools: Implement standard pixel-art utilities like Bucket Fill (Flood Fill), Marquee Selection, and a Line/Shape Tool to speed up the drawing workflow.
+- __Essential Vector Tools__: Implement standard pixel-art utilities like Bucket Fill (Flood Fill), Marquee Selection, and a Line/Shape Tool to speed up the drawing workflow.
 
-- Custom Grid Sizes: Expand from the fixed $32 \times 32$ grid to allow users to choose standard layouts like $16 \times 16$, $64 \times 64$, or custom canvas boundaries.
+- __Onion Skinning__: Display a translucent overlay of the previous and next frames on the main viewport, giving animators a visual guide for smoother motion tracking.
 
-2. Enhanced Animation Pipeline
-- Onion Skinning: Display a translucent overlay of the previous and next frames on the main viewport, giving animators a visual guide for smoother motion tracking.
 
-- Per-Frame Delay Tuning: Move away from global timeline speeds to allow precision timing on individual frames (e.g., holding a dramatic frame for 500ms while others run at 100ms).
